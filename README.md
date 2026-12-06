@@ -10,6 +10,8 @@ Unofficial [Typst](https://typst.app) (Modern LaTeX alternative) templates for t
 
 Good enough to bootstrap your protocols and slides. Definitely not good enough for your Thesis.
 
+Supported languages: `CZ` (default), `SK` and `EN` - set via the `language` parameter.
+
 <div align="center">
   <img src="promo/page_1.png" width="30%">
   <img src="promo/page_2.png" width="30%">
