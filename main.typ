@@ -3,8 +3,8 @@
 #import "@preview/chronos:0.2.1"
 
 #show: FIT-Protocol.with(
-  // Change language to english, default is czech
-  language: "EN",
+  // Change language to english (or Slovak), default is Czech
+  language: "EN", // or "SK"
   academic-subject: "SUBJECT NAME",
   protocol-title: "SEMESTRAL PROJECT",
   protocol-subtitle: "Project subtitle",

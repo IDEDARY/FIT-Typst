@@ -29,6 +29,9 @@
 
 #let rnd(term) = calc.round(term, digits: 4);
 
+// For CZ-SK shared formating rules 
+#let is-czsk(language) = language == "CZ" or language == "SK"
+
 #let get-formatted-date(location, date, language) = {
   if date != none {
     // If a specific date string is provided, use it directly
@@ -43,6 +46,13 @@
         "července", "srpna", "září", "října", "listopadu", "prosince"
       )
       [#location, #today.day(). #cz-months.at(today.month() - 1) #today.year()]
+    } else if language == "SK" {
+      // Slovak formatting
+      let sk-months = (
+        "januára", "februára", "marca", "apríla", "mája", "júna",
+        "júla", "augusta", "septembra", "októbra", "novembra", "decembra"
+      )
+      [#location, #today.day(). #sk-months.at(today.month() - 1) #today.year()]
     } else {
       // English formatting
       [#location, #today.display("[month repr:long] [day] [year]")]
@@ -84,7 +94,17 @@
   // Customize the page details
   #set page(margin: (left: 25mm, right: 25mm, top: 25mm, bottom: 25mm))
   #set heading(numbering: "1.1")
-  #set text(font: "Liberation Sans", size: 11pt)
+  #set text(
+    font: "Liberation Sans",
+    size: 11pt,
+    lang: if language == "CZ" {
+      "cs"
+    } else if language == "SK" {
+      "sk"
+    } else {
+      "en"
+    },
+  )
 
   // Customize the outline formatting (General)
   #show outline.entry: entry => {
@@ -148,7 +168,7 @@
   ): set figure(supplement: [Tab.])
   #show figure.where(
     kind: image,
-  ): set figure(supplement: [Img.])
+  ): set figure(supplement: if is-czsk(language) [Obr.] else [Img.])
 
   #show figure: f => {
     block(above: 2em, below: 2em)[
@@ -173,7 +193,7 @@
   // University details
   #align(center)[
     #image(
-      if language == "CZ" {
+      if is-czsk(language) {
         faculty-logo-fit-cz
       } else {
         faculty-logo-fit-en
@@ -182,7 +202,7 @@
     ) #v(16pt)
 
     #text(16pt, weight: "bold")[
-      #if language == "CZ" {
+      #if is-czsk(language) {
         university-name-cz
       } else {
         university-name-en
@@ -190,7 +210,7 @@
     ]
 
     #text(14pt)[
-      #if language == "CZ" {
+      #if is-czsk(language) {
         faculty-name-fit-cz
       } else {
         faculty-name-fit-en
@@ -225,7 +245,14 @@
         [#strong[#author.credits %] - ]
       }
       #if "leader" in author {
-        [#strong[#author.name (#author.login)] - #if language == "CZ" { [vedoucí] } else { [leader] }]
+        let leader-label = if language == "CZ" {
+          [vedoucí]
+        } else if language == "SK" {
+          [vedúci]
+        } else {
+          [leader]
+        }
+        [#strong[#author.name (#author.login)] - #leader-label]
       } else {
         [#author.name (#author.login)]
       }
@@ -242,7 +269,7 @@
   #set page(numbering: "1") 
 
   #outline(
-    title: if language == "CZ" {"Obsah"} else {"Outline"},
+    title: if is-czsk(language) {"Obsah"} else {"Outline"},
     indent: auto,
   )
 
@@ -258,7 +285,13 @@
     "sources.yaml",
     style: "ieee",
     full: true,
-    title: if language == "CZ" {"Použitá literatura"} else {"Bibliography"},
+    title: if language == "CZ" {
+      "Použitá literatura"
+    } else if language == "SK" {
+      "Použitá literatúra"
+    } else {
+      "Bibliography"
+    },
   )
 ]
 
@@ -533,8 +566,13 @@
   ..args,
   body,
 ) = {
-  // work-title defaults to presentation-title (shown in footer of every slide)
-  let work-title-display = if work-title != none { work-title } else { presentation-title }
+  // work-title defaults to presentation-title
+  // (shown in footer of every slide)
+  let work-title-display = if work-title != none {
+    work-title
+  } else {
+    presentation-title
+}
 
   let authors-display = if authors.len() == 0 { none } else {
     for author in authors [
@@ -607,7 +645,7 @@
       subtitle: presentation-subtitle,
       author: authors-display,
       date: datetime.today(),
-      institution: if language == "CZ" {
+      institution: if is-czsk(language) {
         [#university-name-cz \\ #faculty-name-fit-cz]
       } else {
         [#university-name-en \\ #faculty-name-fit-en]
